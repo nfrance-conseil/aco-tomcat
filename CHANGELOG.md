@@ -1,3 +1,7 @@
+### Unreleased
+
+* `version` accepts a major version only (e.g. '9') when installed from archive: the latest stable release of the branch published on `archive_mirror` is used, resolved by the new function `tomcat::latest_version` ([HerveMARTIN](https://github.com/HerveMARTIN))
+
 ### 1.9.0
 
 * Add support for nested Host elements, controlled via the `hosts` parameter ([HerveMARTIN](https://github.com/HerveMARTIN))

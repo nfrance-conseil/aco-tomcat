@@ -438,7 +438,8 @@ Parameters common to both `tomcat` and `tomcat::instance`
 ##### `version`
 Tomcat full version number. The valid format is 'x.y.z[.M##][-package_suffix]'. The package `ensure` attribute will be enforced to this value if Tomcat is installed from a package repository.  
 Must include the full package suffix on Debian variants.  
-*Note:* multi-version only supported if installed from archive
+*Note:* multi-version only supported if installed from archive  
+When installed from archive, a major version only (e.g. '9') is also accepted: the latest stable release of that branch published on `archive_mirror` is installed. It is resolved by the Puppet server at catalog compilation (function `tomcat::latest_version`, cached one hour). A change of version does not reinstall an existing Tomcat: the archive is only extracted when `${catalina_home}/LICENSE` is missing.
 
 ##### `archive_source`
 Base path of the source of the Tomcat installation archive, if installed from archive. Supports local files, puppet://, http://, https:// and ftp://. Defaults to `${archive_mirror}/dist/tomcat/tomcat-<maj_version>/v<version>/bin`.

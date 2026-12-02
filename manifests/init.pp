@@ -7,7 +7,10 @@
 # [*install_from*]
 #   what type of source to install from (valid: 'package'|'archive')
 # [*version*]
-#   tomcat full version number (valid format: x.y.z[.M##][-package_suffix])
+#   tomcat full version number (valid format: x.y.z[.M##][-package_suffix]),
+#   or major version only (e.g. '9') to install the latest release of that branch
+#   published on $archive_mirror (archive installation only, resolved by the
+#   Puppet server at compilation, see function tomcat::latest_version)
 # [*archive_source*]
 #   base path to the archive to download (only if installed from archive)
 # [*archive_filename*]
@@ -371,7 +374,15 @@ class tomcat (
   if $install_from !~ /^(package|archive)$/ {
     fail('$install_from must be either \'package\' or \'archive\'')
   }
-  if $version !~ /^([0-9]{1,2}:)?[0-9]{1,2}\.[0-9]\.[0-9]{1,3}(\.M[0-9]{1,3})?(-.*)?$/ {
+  if $version =~ /^[0-9]{1,2}$/ {
+    # major version only: latest release of the branch on the archive mirror
+    if $install_from != 'archive' {
+      fail('A major-only tomcat version requires $install_from = \'archive\'')
+    }
+    $version_resolved = tomcat::latest_version($version, $archive_mirror)
+  } elsif $version =~ /^([0-9]{1,2}:)?[0-9]{1,2}\.[0-9]\.[0-9]{1,3}(\.M[0-9]{1,3})?(-.*)?$/ {
+    $version_resolved = $version
+  } else {
     fail('incorrect tomcat version number')
   }
   if $checksum_type !~ /^(none|md5|sha1|sha2|sh256|sha384|sha512)$/ {
@@ -382,7 +393,7 @@ class tomcat (
   }
 
   # split version string
-  $array_version_full = split($version, '[-]')
+  $array_version_full = split($version_resolved, '[-]')
   $version_real = regsubst($array_version_full[0], '[0-9]{1,2}:', '')
   $array_version_real = split($version_real, '[.]')
   $maj_version = $array_version_real[0]
